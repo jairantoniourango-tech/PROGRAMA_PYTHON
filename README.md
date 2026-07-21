@@ -1,5 +1,3 @@
-# PROGRAMA_PYTHON
-CODIGO EJERCICIO PYTHON
 # 1. Matriz inicial con 4 recursos (se expande automáticamente)
 matriz_asistencia = [
     ["Ana Gómez", 8, 9, 8, 9, 8],
@@ -13,13 +11,21 @@ def mostrar_matriz():
     print(f"\n{' ID':<4} | {'Recurso':<15} | Lun | Mar | Mié | Jue | Vie")
     print("-" * 50)
     for i, recurso in enumerate(matriz_asistencia):
-        print(f"[{i}]  | {recurso[0]:<15} | {recurso[1]}   | {recurso[2]}   | {recurso[3]}   | {recurso[4]}   | {recurso[5]}")
+        print(f"[{i}]  | {recurso[0]:<15} | {recurso[1]:<3} | {recurso[2]:<3} | {recurso[3]:<3} | {recurso[4]:<3} | {recurso[5]:<3}")
 
-# Módulo: Calcular total y clasificar la jornada
+# Módulo: Calcular total y clasificar la jornada de forma más precisa
 def procesar_jornada_laboral(registro_recurso):
     nombre = registro_recurso[0]
-    total_horas = sum(registro_recurso[1:])  # Slicing: toma desde el índice 1 en adelante
-    clasificacion = "Sobretiempo" if total_horas > 40 else "Horario Estándar"
+    total_horas = sum(registro_recurso[1:])
+    
+    # Clasificación mejorada de 3 niveles
+    if total_horas > 40:
+        clasificacion = "Sobretiempo"
+    elif total_horas == 40:
+        clasificacion = "Horario Estándar"
+    else:
+        clasificacion = "Horario Incompleto"
+        
     return nombre, total_horas, clasificacion
 
 # Módulo: Generar el reporte final 
@@ -29,6 +35,17 @@ def generar_reporte():
     for recurso in matriz_asistencia:
         nombre, total, estado = procesar_jornada_laboral(recurso)
         print(f"{nombre:<15} | {total:<12} | {estado}")
+
+# Función auxiliar para validar que las horas estén entre 0 y 24
+def solicitar_horas_validas(mensaje):
+    while True:
+        try:
+            horas = int(input(mensaje))
+            if 0 <= horas <= 24:
+                return horas
+            print("❌ Error: Las horas diarias deben estar entre 0 y 24.")
+        except ValueError:
+            print("❌ Error: Ingrese solo números enteros.")
 
 # Módulo: Lógica para editar nombres y horas
 def editar_recurso():
@@ -45,9 +62,12 @@ def editar_recurso():
         opcion_edit = input("Seleccione una opción: ")
         
         if opcion_edit == "1":
-            nuevo_nombre = input("Ingrese el nuevo nombre: ")
-            matriz_asistencia[idx][0] = nuevo_nombre
-            print("✅ Nombre actualizado con éxito.")
+            nuevo_nombre = input("Ingrese el nuevo nombre: ").strip()
+            if nuevo_nombre:
+                matriz_asistencia[idx][0] = nuevo_nombre
+                print("✅ Nombre actualizado con éxito.")
+            else:
+                print("❌ El nombre no puede estar vacío.")
             
         elif opcion_edit == "2":
             dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"]
@@ -57,7 +77,8 @@ def editar_recurso():
             
             dia_sel = int(input("Opción: "))
             if 1 <= dia_sel <= 5:
-                nuevas_horas = int(input(f"Ingrese las nuevas horas para el {dias[dia_sel-1]}: "))
+                # Usa la nueva función de validación
+                nuevas_horas = solicitar_horas_validas(f"Ingrese las nuevas horas para el {dias[dia_sel-1]}: ")
                 matriz_asistencia[idx][dia_sel] = nuevas_horas
                 print("✅ Horas actualizadas con éxito.")
             else:
@@ -70,24 +91,21 @@ def editar_recurso():
 # Módulo: Agregar un nuevo recurso a la matriz
 def agregar_recurso():
     print("\n--- Registrar Nuevo Recurso ---")
-    nombre = input("Ingrese el nombre del nuevo empleado: ")
+    nombre = input("Ingrese el nombre del nuevo empleado: ").strip()
+    if not nombre:
+        print("❌ El nombre no puede estar vacío. Registro cancelado.")
+        return
     
-    # Creamos la lista inicial solo con el nombre (posición 0)
     nuevo_registro = [nombre]
     dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"]
     
-    try:
-        # Pedimos las horas de cada día usando un bucle
-        for dia in dias:
-            horas = int(input(f"Ingrese horas para el {dia}: "))
-            nuevo_registro.append(horas)
-        
-        # Agregamos la sublista completa del nuevo empleado a la matriz principal
-        matriz_asistencia.append(nuevo_registro)
-        print(f"✅ {nombre} ha sido registrado con éxito.")
-        
-    except ValueError:
-        print("❌ Error: Ingrese solo números válidos para las horas. Registro cancelado.")
+    # Pedimos las horas de cada día usando validación activa
+    for dia in dias:
+        horas = solicitar_horas_validas(f"Ingrese horas para el {dia}: ")
+        nuevo_registro.append(horas)
+    
+    matriz_asistencia.append(nuevo_registro)
+    print(f"✅ {nombre} ha sido registrado con éxito.")
 
 # --- MENÚ PRINCIPAL ---
 while True:
@@ -115,3 +133,4 @@ while True:
         break
     else:
         print("❌ Opción no válida. Intente de nuevo.")
+
